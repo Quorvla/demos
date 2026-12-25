@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Around the World - Travel Trivia</title>
+<style>
+  :root { --ink: #12344d; --muted: #5b7488; --sea: #0e7c86; --coral: #e4572e; --sand: #fff6e6; --ok: #1f9d55; --no: #d64545; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); background: linear-gradient(170deg, #bfe8ee, var(--sand) 60%, #ffe2c2); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px; }
+  main { width: 100%; max-width: 720px; }
+  .card { background: #fff; border-radius: 26px; padding: clamp(20px, 4vw, 36px); box-shadow: 0 24px 60px rgba(18, 52, 77, .18); text-align: center; }
+  h1 { font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1.05; margin: 8px 0 12px; }
+  h1 span { color: var(--coral); }
+  .big { font-size: 4rem; line-height: 1.2; }
+  .lede { color: var(--muted); max-width: 46ch; margin: 0 auto 22px; }
+  button { font: 700 1rem "Segoe UI", system-ui, sans-serif; cursor: pointer; border-radius: 14px; border: 2px solid #d6e4ea; background: #fff; color: var(--ink); padding: 13px 20px; }
+  button:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+  button.main { background: var(--coral); border-color: var(--coral); color: #fff; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .note { color: var(--muted); font-size: .85rem; margin-top: 14px; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; }
+  .badge { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--sea); color: #fff; font-weight: 800; font-size: 1.15rem; }
+  .round { flex: 1; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--sea); }
+  .score { font-weight: 800; white-space: nowrap; }
+  .bar { height: 10px; border-radius: 99px; background: #e6eef2; margin: 14px 0 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; background: var(--sea); transform-origin: left; }
+  .bar.low i { background: var(--coral); }
+  .seconds { font-weight: 800; font-variant-numeric: tabular-nums; }
+  h2 { font-size: clamp(1.25rem, 3.6vw, 1.7rem); line-height: 1.3; margin: 8px 0 20px; text-wrap: balance; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .options button { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 64px; font-weight: 600; }
+  .options b { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #e3f3f5; color: var(--sea); }
+  .options button:disabled { cursor: default; color: var(--ink); opacity: .5; }
+  .options button.right, .options button.wrong { opacity: 1; color: #fff; }
+  .options button.right { background: var(--ok); border-color: var(--ok); }
+  .options button.wrong { background: var(--no); border-color: var(--no); }
+  .options button.right b, .options button.wrong b { background: #fff; }
+  .options button.right b { color: var(--ok); }
+  .options button.wrong b { color: var(--no); }
+  .options.watch button { cursor: default; }
+  #verdict { min-height: 1.6em; margin: 16px 0 10px; font-weight: 700; }
+  .results { list-style: none; max-width: 420px; margin: 0 auto 22px; }
+  .results li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 2px; border-bottom: 1px solid #e6eef2; text-align: left; }
+  @media (max-width: 520px) { .options { grid-template-columns: 1fr; } .options button { min-height: 54px; } body { padding: 8px; align-items: flex-start; } .big { font-size: 3rem; } }
+</style>
+</head>
+<body>
+<main>
+
+  <section class="card" id="start">
+    <div class="big" aria-hidden="true">🌎</div>
+    <h1>Around the <span>World</span></h1>
+    <p class="lede">21 travel trivia questions in 5 rounds: geography, landmarks, airports, food and fun facts.</p>
+    <div class="row">
+      <button class="main" id="playBtn" type="button">▶ Play &amp; score</button>
+      <button id="hostBtn" type="button">📺 Game night mode</button>
+    </div>
+    <p class="note" id="best"></p>
+    <p class="note">Play &amp; score: tap your answer within 20 seconds.<br>Game night: put it on a big screen. Answers reveal on their own.</p>
+  </section>
+
+  <section class="card" id="quiz" hidden>
+    <div class="top">
+      <span class="badge" id="number">1</span>
+      <span class="round" id="round"></span>
+      <span class="score" id="score"></span>
+    </div>
+    <div class="bar" id="bar"><i id="fill"></i></div>
+    <p class="seconds" id="seconds" role="timer"></p>
+    <div class="big" id="picture" aria-hidden="true"></div>
+    <h2 id="question"></h2>
+    <div class="options" id="options"></div>
+    <p id="verdict" role="status"></p>
+    <div class="row">
+      <button id="pauseBtn" type="button">Pause</button>
+      <button class="main" id="nextBtn" type="button"></button>
+      <button id="quitBtn" type="button">Quit</button>
+    </div>
+  </section>
+
+  <section class="card" id="end" hidden>
+    <div class="big" id="endIcon" aria-hidden="true">🏆</div>
+    <h1 id="endScore"></h1>
+    <p class="lede" id="endText"></p>
+    <ul class="results" id="results"></ul>
+    <div class="row">
+      <button class="main" id="againBtn" type="button">Play again</button>
+      <button id="menuBtn" type="button">Main menu</button>
+    </div>
+  </section>
+
+</main>
+<script>
+"use strict";
+
+const ROUNDS = ["Geography & Countries", "Famous Landmarks", "Travel, Airports & Transportation", "Food & Culture", "Fun Facts & Challenge"];
+
+// [round, picture, question, [A, B, C, D], index of the correct option]
+const QUESTIONS = [
+  [0, "🏙️", "Which country is home to the city of Barcelona?", ["Portugal", "Spain", "Italy", "Greece"], 1],
+  [0, "📏", "What is the smallest country in the world?", ["Monaco", "Malta", "Vatican City", "Luxembourg"], 2],
+  [0, "🏞️", "Which country has the most natural lakes in the world?", ["Canada", "Russia", "United States", "Brazil"], 0],
+  [0, "🏛️", "What is the capital city of Australia?", ["Sydney", "Melbourne", "Perth", "Canberra"], 3],
+  [0, "🐫", "Which African country is famous for its ancient pyramids of Giza?", ["Kenya", "Egypt", "Morocco", "South Africa"], 1],
+  [1, "🗼", "In which city would you find the Eiffel Tower?", ["London", "Rome", "Paris", "Madrid"], 2],
+  [1, "🧱", "The Great Wall is located in which country?", ["Japan", "China", "Thailand", "India"], 1],
+  [1, "🕰️", "What is the name of the famous clock tower in London commonly called Big Ben?", ["Elizabeth Tower", "London Tower", "Royal Clock", "Westminster Bell"], 0],
+  [1, "⛰️", "Machu Picchu, the ancient Incan city, is located in which country?", ["Chile", "Mexico", "Peru", "Argentina"], 2],
+  [1, "🎁", "Which famous landmark was a gift from France to the United States?", ["Mount Rushmore", "Statue of Liberty", "Golden Gate Bridge", "Lincoln Memorial"], 1],
+  [2, "🛫", "What does the airport code YYZ represent?", ["Vancouver International Airport", "Toronto Pearson International Airport", "Montreal-Trudeau International Airport", "Calgary International Airport"], 1],
+  [2, "🛂", "What is the name of the document you need to travel internationally and prove your identity and citizenship?", ["Driver's licence", "Health card", "Passport", "Boarding pass"], 2],
+  [2, "🌙", "What does a red-eye flight mean?", ["A flight with no meals", "An overnight flight", "A delayed flight", "A flight with multiple stops"], 1],
+  [2, "🦘", "Which airline is known for its kangaroo logo?", ["Air Canada", "Emirates", "Qantas", "British Airways"], 2],
+  [2, "✈️", "What is the term for travelling from one airport to another without changing planes?", ["Layover", "Direct flight", "Stopover", "Connecting flight"], 1],
+  [3, "🍕", "Which country is credited with inventing pizza as we know it today?", ["France", "Italy", "Greece", "Germany"], 1],
+  [3, "🍣", "Sushi is traditionally associated with which country?", ["China", "South Korea", "Japan", "Thailand"], 2],
+  [3, "🧵", "What is the traditional clothing worn by many Scottish men called?", ["Kimono", "Kilt", "Toga", "Poncho"], 1],
+  [4, "🍅", "Which country has a tradition of throwing tomatoes at one another during the La Tomatina festival?", ["Spain", "Brazil", "Mexico", "Portugal"], 0],
+  [4, "🧭", "What is the only continent without a permanent native human population?", ["Asia", "Antarctica", "Europe", "Australia"], 1],
+  [4, "🕓", "Which country has more time zones than any other country when including its overseas territories?", ["Russia", "Canada", "France", "United States"], 2],
+];
+
+const PLAY_SECONDS = 20, HOST_SECONDS = 12, HOST_REVEAL_SECONDS = 5;
+const LETTERS = "ABCD";
+const $ = (id) => document.getElementById(id);
+
+let host = false, index = 0, score = 0, byRound = [], revealed = false, paused = false;
+let timer = null, remaining = 0, total = 0, onZero = null;
+
+function show(id) {
+  for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== id;
+}
+
+function countdown(seconds, done) {
+  clearInterval(timer);
+  total = remaining = seconds * 1000;
+  onZero = done;
+  let last = Date.now();
+  paint();
+  timer = setInterval(() => {
+    const now = Date.now();
+    if (!paused) remaining -= now - last;
+    last = now;
+    paint();
+    if (remaining <= 0) { clearInterval(timer); onZero(); }
+  }, 100);
+}
+
+function paint() {
+  const left = Math.max(0, remaining);
+  $("fill").style.transform = `scaleX(${left / total})`;
+  $("bar").classList.toggle("low", !revealed && left <= 5000);
+  $("seconds").textContent = revealed ? (host ? "Next question soon…" : "") : `${Math.ceil(left / 1000)}s`;
+}
+
+function start(asHost) {
+  host = asHost;
+  index = 0;
+  score = 0;
+  byRound = ROUNDS.map(() => 0);
+  show("quiz");
+  ask();
+}
+
+function ask() {
+  const [round, picture, text, options] = QUESTIONS[index];
+  revealed = false;
+  setPaused(false);
+  $("number").textContent = index + 1;
+  $("round").textContent = `Round ${round + 1}: ${ROUNDS[round]}`;
+  $("score").textContent = host ? `of ${QUESTIONS.length}` : `Score ${score}`;
+  $("picture").textContent = picture;
+  $("question").textContent = text;
+  $("verdict").textContent = "";
+  $("verdict").style.color = "";
+  $("options").classList.toggle("watch", host);
+  $("options").replaceChildren(...options.map((option, i) => {
+    const button = document.createElement("button");
+    const letter = document.createElement("b"), label = document.createElement("span");
+    button.type = "button";
+    letter.textContent = LETTERS[i];
+    label.textContent = option;
+    button.append(letter, label);
+    button.addEventListener("click", () => { if (!host) reveal(i); });
+    return button;
+  }));
+  $("pauseBtn").hidden = !host;
+  $("nextBtn").hidden = !host;
+  $("nextBtn").textContent = "Reveal answer";
+  countdown(host ? HOST_SECONDS : PLAY_SECONDS, () => reveal(null));
+}
+
+function reveal(choice) {
+  if (revealed) return;
+  revealed = true;
+  clearInterval(timer);
+  const [round, , , options, answer] = QUESTIONS[index];
+  const buttons = [...$("options").children];
+  buttons.forEach((b) => { b.disabled = true; });
+  buttons[answer].classList.add("right");
+  const correct = choice === answer;
+  if (choice !== null && !correct) buttons[choice].classList.add("wrong");
+  if (correct) { score++; byRound[round]++; }
+  const answerText = `${LETTERS[answer]}: ${options[answer]}`;
+  $("verdict").textContent = host ? `Answer: ${answerText}` : correct ? "Correct! ✈️" : `${choice === null ? "Time's up" : "Not quite"}. It's ${answerText}.`;
+  $("verdict").style.color = host || correct ? "var(--ok)" : "var(--no)";
+  if (!host) $("score").textContent = `Score ${score}`;
+  $("nextBtn").hidden = false;
+  $("nextBtn").textContent = index === QUESTIONS.length - 1 ? "See results →" : "Next question →";
+  if (host) countdown(HOST_REVEAL_SECONDS, next);
+  else { paint(); $("nextBtn").focus({ preventScroll: true }); }
+}
+
+function next() {
+  clearInterval(timer);
+  if (index < QUESTIONS.length - 1) { index++; ask(); } else finish();
+}
+
+function setPaused(value) {
+  paused = value;
+  $("pauseBtn").textContent = paused ? "Resume" : "Pause";
+}
+
+// Best score is optional: private windows may block storage.
+function readBest() { try { return Number(localStorage.getItem("tt-best")) || 0; } catch { return 0; } }
+function saveBest(value) { try { localStorage.setItem("tt-best", value); } catch { /* not saved */ } }
+
+function finish() {
+  show("end");
+  $("results").hidden = host;
+  if (host) {
+    $("endIcon").textContent = "🎉";
+    $("endScore").textContent = "That's a wrap!";
+    $("endText").textContent = "Count up your points and crown the winner.";
+    return;
+  }
+  saveBest(Math.max(score, readBest()));
+  $("endIcon").textContent = score >= 17 ? "🏆" : score >= 11 ? "🧳" : "🗺️";
+  $("endScore").textContent = `${score} / ${QUESTIONS.length}`;
+  $("endText").textContent = score >= 17 ? "World traveller!" : score >= 11 ? "Frequent flyer. Nicely done." : "Time to plan another trip.";
+  $("results").replaceChildren(...ROUNDS.map((name, i) => {
+    const li = document.createElement("li");
+    const label = document.createElement("span"), value = document.createElement("strong");
+    label.textContent = name;
+    value.textContent = `${byRound[i]}/${QUESTIONS.filter((q) => q[0] === i).length}`;
+    li.append(label, value);
+    return li;
+  }));
+}
+
+function menu() {
+  clearInterval(timer);
+  const best = readBest();
+  $("best").textContent = best ? `Your best: ${best} / ${QUESTIONS.length}` : "";
+  show("start");
+}
+
+$("playBtn").addEventListener("click", () => start(false));
+$("hostBtn").addEventListener("click", () => start(true));
+$("againBtn").addEventListener("click", () => start(host));
+$("menuBtn").addEventListener("click", menu);
+$("quitBtn").addEventListener("click", menu);
+$("pauseBtn").addEventListener("click", () => setPaused(!paused));
+$("nextBtn").addEventListener("click", () => (revealed ? next() : reveal(null)));
+document.addEventListener("keydown", (event) => {
+  if ($("quiz").hidden || host || revealed || event.ctrlKey || event.metaKey || event.altKey) return;
+  const key = event.key.toUpperCase();
+  const i = LETTERS.indexOf(key) >= 0 && key.length === 1 ? LETTERS.indexOf(key) : "1234".indexOf(key);
+  if (key.length === 1 && i >= 0) reveal(i);
+});
+menu();
+</script>
+</body>
+</html>

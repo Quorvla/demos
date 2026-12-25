@@ -15,3 +15,4 @@ Live at: `https://<username>.github.io/demos/<folder-name>/`
 ## Games
 
 - [survey-showdown](survey-showdown/) — Survey Showdown, an original survey-style game
+- [travel-trivia](travel-trivia/) — Around the World, a travel trivia game
